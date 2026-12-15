@@ -9,3 +9,6 @@ export const pool = new pg.Pool({
   database: config.db.database,
   max: 10,
 });
+pool.on("error", (error) => {
+  console.error("Unexpected database pool error:", error);
+});
