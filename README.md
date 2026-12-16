@@ -4,7 +4,7 @@ A web app where users of a product propose ideas and vote on them, while the tea
 
 Roadmap Hub is also a learning project: it is built stage by stage to practice the full path of a backend developer, from the first Express route to a production deployment.
 
-> 🚧 **Status: early development.** The environment is set up and the plan is ready. The API is the next step, so there is nothing to run yet.
+> 🚧 **Status: early development.** The Express + TypeScript server runs, connects to PostgreSQL and applies SQL migrations (5 tables). User-facing features (ideas, votes, auth) are not built yet.
 
 ## Planned features
 
