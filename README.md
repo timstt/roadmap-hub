@@ -59,6 +59,19 @@ curl http://localhost:3000/health
 
 Available scripts: `npm run dev` (server with watch mode), `npm run migrate` (apply migrations).
 
+### Environment variables
+
+Set in `apps/api/.env` (copy it from `.env.example`). The server will not start if a required variable is missing.
+
+| Variable | Required | Example | Description |
+| --- | --- | --- | --- |
+| `PORT` | no | `3000` | Port the API listens on (defaults to `3000`) |
+| `DB_HOST` | yes | `localhost` | PostgreSQL host |
+| `DB_PORT` | yes | `5432` | PostgreSQL port, also the port Docker publishes on your machine |
+| `DB_USER` | yes | `roadmap` | PostgreSQL user |
+| `DB_PASSWORD` | yes | `change_me` | PostgreSQL password, set your own |
+| `DB_NAME` | yes | `roadmap_hub` | Database name |
+
 ## API
 
 | Method | Path | Description |
