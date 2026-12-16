@@ -77,6 +77,10 @@ PostgreSQL schema is created by numbered SQL files in `apps/api/db/migrations`. 
 
 Current tables: `users`, `products`, `ideas`, `votes`, `comments`.
 
+## License
+
+[MIT](LICENSE)
+
 ## Author
 
 Tymofii Stukalo ([@timstt](https://github.com/timstt))
