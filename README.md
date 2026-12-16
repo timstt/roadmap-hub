@@ -63,6 +63,14 @@ curl http://localhost:3000/health
 
 Available scripts: `npm run dev` (server with watch mode), `npm run migrate` (apply migrations).
 
+## API
+
+| Method | Path | Description |
+| --- | --- | --- |
+| GET | `/health` | Checks that the server is running and the database responds. Returns `{"status":"ok"}`, or `503` if the database is unavailable. |
+
+More endpoints will be added as the API grows.
+
 ## Database
 
 PostgreSQL schema is created by numbered SQL files in `apps/api/db/migrations`. The migration runner records applied files in the `schema_migrations` table, so running it again skips what is already applied.
