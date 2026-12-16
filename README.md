@@ -23,17 +23,33 @@ Roadmap Hub is also a learning project: it is built stage by stage to practice t
 | Testing | Vitest, supertest |
 | DevOps | Docker, GitHub Actions |
 
-## Planned repository structure
+## Development stages
+
+- [x] 0. Setup: Node.js, Git, repository
+- [x] 1. JS/TS basics and the first server
+- [ ] 2. Own REST API
+- [ ] 3. PostgreSQL (schema and migrations done)
+- [ ] 4. Authentication
+- [ ] 5. Transactions, ACID and SQL performance
+- [ ] 6. Testing
+- [ ] 7. External APIs
+- [ ] 8. React interface
+- [ ] 9. NoSQL, BASE, caching and security
+- [ ] 10. Background jobs, file uploads, webhooks and search
+- [ ] 11. Production: Docker, CI, deployment
+
+## Repository structure
 
 ```
 roadmap-hub/
   apps/
-    api/          # Express + TypeScript
-    web/          # React + Vite
-  docs/           # notes, schema, decisions
-  docker-compose.yml
-  .github/workflows/ci.yml
+    api/
+      src/              # Express + TypeScript (app, config, routes, db)
+      db/migrations/    # numbered SQL migrations
+      docker-compose.yml  # PostgreSQL for local development
 ```
+
+Planned: `apps/web` (React + Vite), `docs/` and `.github/workflows/ci.yml`.
 
 ## Running the project
 
