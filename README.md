@@ -37,7 +37,33 @@ roadmap-hub/
 
 ## Running the project
 
-Setup instructions will be added once the API is in place.
+Requirements: Node.js, Docker.
+
+All commands are run from `apps/api`:
+
+```bash
+cd apps/api
+cp .env.example .env        # then set DB_PASSWORD in .env
+docker compose up -d        # PostgreSQL 16 in a container
+npm install
+npm run migrate             # apply SQL migrations from db/migrations
+npm run dev                 # start the API with auto-reload
+```
+
+Check that the server and the database respond:
+
+```bash
+curl http://localhost:3000/health
+# {"status":"ok"}
+```
+
+Available scripts: `npm run dev` (server with watch mode), `npm run migrate` (apply migrations).
+
+## Database
+
+PostgreSQL schema is created by numbered SQL files in `apps/api/db/migrations`. The migration runner records applied files in the `schema_migrations` table, so running it again skips what is already applied.
+
+Current tables: `users`, `products`, `ideas`, `votes`, `comments`.
 
 ## Author
 
