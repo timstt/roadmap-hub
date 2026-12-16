@@ -13,28 +13,24 @@ Roadmap Hub is also a learning project: it is built stage by stage to practice t
 - Public roadmap board with idea statuses (for example `New`, `Planned`)
 - Changelog of shipped changes
 
-## Tech stack (planned)
+## Tech stack
+
+Used now:
 
 | Area | Tools |
 | --- | --- |
 | Backend | Node.js, TypeScript, Express |
-| Databases | PostgreSQL (main data), Redis (cache), MongoDB (activity feed) |
+| Database | PostgreSQL (SQL migrations, `pg`) |
+| DevOps | Docker Compose (local PostgreSQL) |
+
+Planned:
+
+| Area | Tools |
+| --- | --- |
+| Databases | Redis (cache), MongoDB (activity feed) |
 | Frontend | React, Vite |
 | Testing | Vitest, supertest |
-| DevOps | Docker, GitHub Actions |
-
-## Repository structure
-
-```
-roadmap-hub/
-  apps/
-    api/
-      src/              # Express + TypeScript (app, config, routes, db)
-      db/migrations/    # numbered SQL migrations
-      docker-compose.yml  # PostgreSQL for local development
-```
-
-Planned: `apps/web` (React + Vite), `docs/` and `.github/workflows/ci.yml`.
+| DevOps | GitHub Actions, deployment |
 
 ## Running the project
 
