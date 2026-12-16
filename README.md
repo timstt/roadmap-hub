@@ -38,7 +38,10 @@ Planned: `apps/web` (React + Vite), `docs/` and `.github/workflows/ci.yml`.
 
 ## Running the project
 
-Requirements: Node.js, Docker.
+Requirements:
+
+- Node.js 18 or newer (minimum required by Express 5) with npm
+- Docker with Docker Compose v2 (the `docker compose` command)
 
 All commands are run from `apps/api`:
 
