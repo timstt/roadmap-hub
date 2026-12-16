@@ -77,6 +77,14 @@ PostgreSQL schema is created by numbered SQL files in `apps/api/db/migrations`. 
 
 Current tables: `users`, `products`, `ideas`, `votes`, `comments`.
 
+## Troubleshooting
+
+**`Missing environment variable: DB_...`** — the `.env` file is missing or incomplete. Make sure you created it from `.env.example` and run the commands from `apps/api`.
+
+**Port 5432 is already in use** — another PostgreSQL is running on your machine. Set a different `DB_PORT` in `.env` (for example `5433`) and run `docker compose up -d` again.
+
+**The API cannot connect to the database** — check that the container is running with `docker compose ps`, and look at its logs with `docker compose logs db`. If you changed `DB_USER`, `DB_PASSWORD` or `DB_NAME` after the first start, remove the old volume with `docker compose down -v` and start again (this deletes local data).
+
 ## License
 
 [MIT](LICENSE)
