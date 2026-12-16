@@ -38,3 +38,13 @@ CREATE TABLE votes (
 );
 
 CREATE INDEX votes_idea_id_idx ON votes (idea_id);
+
+CREATE TABLE comments (
+  id         INTEGER     GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  idea_id    INTEGER     NOT NULL REFERENCES ideas(id) ON DELETE CASCADE,
+  author_id  INTEGER     NOT NULL REFERENCES users(id) ON DELETE RESTRICT,
+  body       TEXT        NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE INDEX comments_idea_id_idx ON comments (idea_id);
