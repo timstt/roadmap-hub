@@ -81,6 +81,10 @@ Current tables: `users`, `products`, `ideas`, `votes`, `comments`.
 
 **The API cannot connect to the database** — check that the container is running with `docker compose ps`, and look at its logs with `docker compose logs db`. If you changed `DB_USER`, `DB_PASSWORD` or `DB_NAME` after the first start, remove the old volume with `docker compose down -v` and start again (this deletes local data).
 
+## Development process
+
+The project is also run like a small product team: work is planned in two-week sprints in Jira, the backlog is prioritized with MoSCoW, scope changes go through change requests, and requirements and planning documents are kept in Confluence. The Jira board and Confluence space are private.
+
 ## License
 
 [MIT](LICENSE)
