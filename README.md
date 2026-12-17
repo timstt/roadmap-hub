@@ -98,6 +98,20 @@ Set in `apps/api/.env` (copy it from `.env.example`). The server will not start 
 
 More endpoints will be added as the API grows.
 
+### Error format
+
+All errors are returned as JSON in one format:
+
+```json
+{ "error": "Route not found" }
+```
+
+| Status | When |
+| --- | --- |
+| 400 | Invalid request body or malformed JSON |
+| 404 | Unknown route |
+| 500 | Unexpected server error (details are logged on the server only) |
+
 ## Database
 
 PostgreSQL schema is created by numbered SQL files in `apps/api/db/migrations`. The migration runner records applied files in the `schema_migrations` table, so running it again skips what is already applied.
