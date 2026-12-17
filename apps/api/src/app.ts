@@ -15,5 +15,14 @@ app.get("/boom", () => {
 app.get("/missing", () => {
   throw new AppError(404, "Idea not found");
 });
+app.get("/missing", () => {
+  throw new AppError(404, "Idea not found");
+});
+
+app.use(() => {
+  throw new AppError(404, "Route not found");
+});
+
+app.use(errorHandler);
 
 app.use(errorHandler);
