@@ -2,6 +2,8 @@ import { errorHandler } from "./middleware/error-handler.js";
 import express from "express";
 import { healthRouter } from "./routes/health.js";
 import { AppError } from "./errors/app-error.js";
+import { z } from "zod";
+import { validate } from "./middleware/validate.js";
 
 export const app = express();
 
