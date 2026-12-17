@@ -19,7 +19,7 @@ Used now:
 
 | Area | Tools |
 | --- | --- |
-| Backend | Node.js, TypeScript, Express |
+| Backend | Node.js, TypeScript, Express, zod (request validation) |
 | Database | PostgreSQL (SQL migrations, `pg`) |
 | DevOps | Docker Compose (local PostgreSQL) |
 
@@ -31,6 +31,24 @@ Planned:
 | Frontend | React, Vite |
 | Testing | Vitest, supertest |
 | DevOps | GitHub Actions, deployment |
+
+## Repository structure
+
+```
+roadmap-hub/
+  apps/
+    api/
+      src/                # Express + TypeScript
+        routes/           # route handlers
+        middleware/       # error handler, request validation
+        errors/           # AppError class
+        db/               # connection pool, migration runner
+        services/         # business logic (planned)
+      db/migrations/      # numbered SQL migrations
+      docker-compose.yml  # PostgreSQL for local development
+```
+
+Planned: `apps/web` (React + Vite), `docs/` and `.github/workflows/ci.yml`.
 
 ## Running the project
 
