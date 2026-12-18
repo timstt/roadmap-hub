@@ -6,6 +6,7 @@ import { AppError } from "../errors/app-error.js";
 import type { LoginInput, RegisterInput } from "../schemas/auth.js";
 
 const BCRYPT_ROUNDS = 12;
+const DUMMY_HASH = bcrypt.hashSync("dummy-password", BCRYPT_ROUNDS);
 
 export async function registerUser({ email, password }: RegisterInput) {
   const passwordHash = await bcrypt.hash(password, BCRYPT_ROUNDS);
