@@ -17,4 +17,8 @@ export const config = {
     password: requireEnv("DB_PASSWORD"),
     database: requireEnv("DB_NAME"),
   },
+  jwt: {
+    secret: requireEnv("JWT_SECRET"),
+    expiresIn: process.env.JWT_EXPIRES_IN || "1h",
+  },
 };
