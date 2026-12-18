@@ -47,3 +47,19 @@ export async function loginUser({ email, password }: LoginInput) {
 
   return { token };
 }
+
+export async function getUserById(id: number) {
+  const result = await pool.query(
+    `SELECT id, email, role
+     FROM users
+     WHERE id = $1`,
+    [id],
+  );
+  const user = result.rows[0];
+
+  if (!user) {
+    throw new AppError(401, "Authentication required");
+  }
+
+  return user;
+}
