@@ -4,7 +4,7 @@ A web app where users of a product propose ideas and vote on them, while the tea
 
 Roadmap Hub is also a learning project: it is built stage by stage to practice the full path of a backend developer, from the first Express route to a production deployment.
 
-> 🚧 **Status: early development.** The Express + TypeScript server runs, connects to PostgreSQL and applies SQL migrations (5 tables). User-facing features (ideas, votes, auth) are not built yet.
+> 🚧 **Status: early development.** The Express + TypeScript server runs, connects to PostgreSQL and applies SQL migrations (5 tables). Registration and login with JWT access tokens work; ideas and votes are not built yet.
 
 ## Planned features
 
@@ -19,7 +19,7 @@ Used now:
 
 | Area | Tools |
 | --- | --- |
-| Backend | Node.js, TypeScript, Express, zod (request validation) |
+| Backend | Node.js, TypeScript, Express, zod (request validation), bcryptjs (password hashing), jsonwebtoken (JWT access tokens) |
 | Database | PostgreSQL (SQL migrations, `pg`) |
 | DevOps | Docker Compose (local PostgreSQL) |
 
@@ -40,10 +40,11 @@ roadmap-hub/
     api/
       src/                # Express + TypeScript
         routes/           # route handlers
-        middleware/       # error handler, request validation
+        middleware/       # error handler, request validation, requireAuth
         errors/           # AppError class
         db/               # connection pool, migration runner
-        services/         # business logic (planned)
+        schemas/          # zod request schemas
+        services/         # business logic
       db/migrations/      # numbered SQL migrations
       docker-compose.yml  # PostgreSQL for local development
 ```
@@ -89,6 +90,14 @@ Set in `apps/api/.env` (copy it from `.env.example`). The server will not start 
 | `DB_USER` | yes | `roadmap` | PostgreSQL user |
 | `DB_PASSWORD` | yes | `change_me` | PostgreSQL password, set your own |
 | `DB_NAME` | yes | `roadmap_hub` | Database name |
+| `JWT_SECRET` | yes | `change_me_to_a_long_random_string` | Secret used to sign and verify access tokens. Use a long random string, keep it only in `.env` and never commit it. |
+| `JWT_EXPIRES_IN` | no | `1h` | Access token lifetime, for example `15m`, `1h` or `7d` (defaults to `1h`) |
+
+Generate a secret for `JWT_SECRET`:
+
+```bash
+node -p "require('crypto').randomBytes(48).toString('hex')"
+```
 
 ## API
 
@@ -96,6 +105,8 @@ Set in `apps/api/.env` (copy it from `.env.example`). The server will not start 
 | --- | --- | --- |
 | GET | `/health` | Checks that the server is running and the database responds. Returns `{"status":"ok"}`, or `503` if the database is unavailable. |
 | POST | `/auth/register` | Registers a new user with email and password. Returns `201` with `{ "id", "email", "role" }`. |
+| POST | `/auth/login` | Logs in with email and password. Returns `200` with `{ "token" }`. |
+| GET | `/auth/me` | Protected. Returns the current user `{ "id", "email", "role" }`. Requires `Authorization: Bearer <token>`. |
 
 More endpoints will be added as the API grows.
 
@@ -121,6 +132,59 @@ Success (`201 Created`):
 | 400 | Invalid email or password shorter than 8 characters |
 | 409 | Email is already registered |
 
+### POST /auth/login
+
+Request body:
+
+```json
+{ "email": "user@example.com", "password": "password123" }
+```
+
+The email is trimmed and lowercased, the same way as on registration. On success the API returns a signed JWT access token:
+
+```json
+{ "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." }
+```
+
+The token contains only the user `id` and `role` (plus the standard `iat` and `exp` fields) and expires after `JWT_EXPIRES_IN`. A token can be read by anyone, but it cannot be forged without `JWT_SECRET`.
+
+| Status | When |
+| --- | --- |
+| 200 | Login succeeded, token returned |
+| 400 | Missing or invalid email or password field |
+| 401 | Wrong email or wrong password |
+
+A wrong password and an unknown email return the same response, so the API does not reveal which emails are registered:
+
+```json
+{ "error": "Invalid email or password" }
+```
+
+### GET /auth/me
+
+A protected route that returns the user the token belongs to. Send the token from `/auth/login` in the `Authorization` header:
+
+```bash
+curl http://localhost:3000/auth/me -H "Authorization: Bearer <token>"
+# {"id":1,"email":"user@example.com","role":"user"}
+```
+
+| Status | When |
+| --- | --- |
+| 200 | Valid token |
+| 401 | No `Authorization: Bearer` header, or the token is invalid, tampered with or expired |
+
+### Authentication
+
+Routes that need a logged-in user use the `requireAuth` middleware (`src/middleware/require-auth.ts`). It reads the `Authorization: Bearer <token>` header, verifies the token signature and expiry, and puts `{ id, role }` into `req.user`. Without a valid token it responds with `401`.
+
+Example (PowerShell):
+
+```powershell
+$r = Invoke-RestMethod -Method Post -Uri http://localhost:3000/auth/login -ContentType "application/json" -Body '{"email":"user@example.com","password":"password123"}'
+Invoke-RestMethod -Uri http://localhost:3000/auth/me -Headers @{ Authorization = "Bearer $($r.token)" }
+```
+
 ### Error format
 
 All errors are returned as JSON in one format:
@@ -132,6 +196,7 @@ All errors are returned as JSON in one format:
 | Status | When |
 | --- | --- |
 | 400 | Invalid request body or malformed JSON |
+| 401 | Not authenticated: wrong login credentials, or a missing, invalid or expired token |
 | 409 | Conflict, e.g. email already registered |
 | 404 | Unknown route |
 | 500 | Unexpected server error (details are logged on the server only) |
