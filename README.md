@@ -95,8 +95,31 @@ Set in `apps/api/.env` (copy it from `.env.example`). The server will not start 
 | Method | Path | Description |
 | --- | --- | --- |
 | GET | `/health` | Checks that the server is running and the database responds. Returns `{"status":"ok"}`, or `503` if the database is unavailable. |
+| POST | `/auth/register` | Registers a new user with email and password. Returns `201` with `{ "id", "email", "role" }`. |
 
 More endpoints will be added as the API grows.
+
+### POST /auth/register
+
+Request body:
+
+```json
+{ "email": "user@example.com", "password": "password123" }
+```
+
+Rules: the email must be valid (it is trimmed and lowercased) and unique; the password must be 8–72 characters. The password is stored only as a bcrypt hash and is never returned.
+
+Success (`201 Created`):
+
+```json
+{ "id": 1, "email": "user@example.com", "role": "user" }
+```
+
+| Status | When |
+| --- | --- |
+| 201 | User created |
+| 400 | Invalid email or password shorter than 8 characters |
+| 409 | Email is already registered |
 
 ### Error format
 
@@ -109,6 +132,7 @@ All errors are returned as JSON in one format:
 | Status | When |
 | --- | --- |
 | 400 | Invalid request body or malformed JSON |
+| 409 | Conflict, e.g. email already registered |
 | 404 | Unknown route |
 | 500 | Unexpected server error (details are logged on the server only) |
 
