@@ -15,3 +15,8 @@ authRouter.post("/auth/login", validate(loginSchema), async (req, res) => {
   const result = await loginUser(req.body);
   res.json(result);
 });
+
+authRouter.get("/auth/me", requireAuth, async (req, res) => {
+  const user = await getUserById(req.user!.id);
+  res.json(user);
+});
