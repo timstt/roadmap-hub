@@ -1,7 +1,9 @@
 import bcrypt from "bcryptjs";
+import jwt from "jsonwebtoken";
+import { config } from "../config.js";
 import { pool } from "../db/pool.js";
 import { AppError } from "../errors/app-error.js";
-import type { RegisterInput } from "../schemas/auth.js";
+import type { LoginInput, RegisterInput } from "../schemas/auth.js";
 
 const BCRYPT_ROUNDS = 12;
 
