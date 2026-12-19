@@ -4,7 +4,7 @@ A web app where users of a product propose ideas and vote on them, while the tea
 
 Roadmap Hub is also a learning project: it is built stage by stage to practice the full path of a backend developer, from the first Express route to a production deployment.
 
-> 🚧 **Status: early development.** The Express + TypeScript server runs, connects to PostgreSQL and applies SQL migrations (5 tables). Registration and login with JWT access tokens work; ideas and votes are not built yet.
+> 🚧 **Status: early development.** The Express + TypeScript server runs, connects to PostgreSQL and applies SQL migrations (5 tables). Registration and login with JWT access tokens work, and admins can change idea statuses; creating and listing ideas and voting are not built yet.
 
 ## Planned features
 
@@ -40,7 +40,7 @@ roadmap-hub/
     api/
       src/                # Express + TypeScript
         routes/           # route handlers
-        middleware/       # error handler, request validation, requireAuth
+        middleware/       # error handler, request validation, requireAuth, requireRole
         errors/           # AppError class
         db/               # connection pool, migration runner
         schemas/          # zod request schemas
@@ -107,6 +107,7 @@ node -p "require('crypto').randomBytes(48).toString('hex')"
 | POST | `/auth/register` | Registers a new user with email and password. Returns `201` with `{ "id", "email", "role" }`. |
 | POST | `/auth/login` | Logs in with email and password. Returns `200` with `{ "token" }`. |
 | GET | `/auth/me` | Protected. Returns the current user `{ "id", "email", "role" }`. Requires `Authorization: Bearer <token>`. |
+| PATCH | `/ideas/:id/status` | Admin only. Changes the status of an idea and returns the updated idea. |
 
 More endpoints will be added as the API grows.
 
@@ -174,6 +175,49 @@ curl http://localhost:3000/auth/me -H "Authorization: Bearer <token>"
 | 200 | Valid token |
 | 401 | No `Authorization: Bearer` header, or the token is invalid, tampered with or expired |
 
+### PATCH /ideas/:id/status
+
+Changes the status of an idea. Only admins can call it (see [Roles](#roles)). `:id` is the idea id, a positive integer.
+
+Request body:
+
+```json
+{ "status": "planned" }
+```
+
+`status` must be one of `new`, `planned`, `in_progress`, `shipped`.
+
+Success (`200 OK`), the updated idea:
+
+```json
+{
+  "id": 1,
+  "product_id": 1,
+  "author_id": 1,
+  "title": "Dark theme",
+  "description": null,
+  "status": "planned",
+  "reach": null,
+  "impact": null,
+  "confidence": null,
+  "effort": null
+}
+```
+
+Example (PowerShell), where `$token` belongs to an admin:
+
+```powershell
+Invoke-RestMethod -Method Patch -Uri http://localhost:3000/ideas/1/status -Headers @{ Authorization = "Bearer $token" } -ContentType "application/json" -Body '{"status":"planned"}'
+```
+
+| Status | When |
+| --- | --- |
+| 200 | Status changed |
+| 400 | `status` is missing or not in the list, or `:id` is not a valid id |
+| 401 | Missing, invalid or expired token |
+| 403 | The user is not an admin |
+| 404 | No idea with this id |
+
 ### Authentication
 
 Routes that need a logged-in user use the `requireAuth` middleware (`src/middleware/require-auth.ts`). It reads the `Authorization: Bearer <token>` header, verifies the token signature and expiry, and puts `{ id, role }` into `req.user`. Without a valid token it responds with `401`.
@@ -185,6 +229,18 @@ $r = Invoke-RestMethod -Method Post -Uri http://localhost:3000/auth/login -Conte
 Invoke-RestMethod -Uri http://localhost:3000/auth/me -Headers @{ Authorization = "Bearer $($r.token)" }
 ```
 
+### Roles
+
+Every user has a role: `user` (the default, given on registration) or `admin`. Routes reserved for admins use `requireRole("admin")` (`src/middleware/require-role.ts`) after `requireAuth`, and respond with `403` to everyone else. The order matters: `requireRole` reads `req.user`, which `requireAuth` sets.
+
+There is no endpoint for creating admins yet. For local development, change the role directly in the database (use your `DB_USER` and `DB_NAME`):
+
+```bash
+docker exec roadmap-hub-db psql -U roadmap -d roadmap_hub -c "UPDATE users SET role = 'admin' WHERE email = 'user@example.com';"
+```
+
+The role is stored inside the token at login, so log in again after changing it. A token issued earlier keeps the old role until it expires.
+
 ### Error format
 
 All errors are returned as JSON in one format:
@@ -195,10 +251,11 @@ All errors are returned as JSON in one format:
 
 | Status | When |
 | --- | --- |
-| 400 | Invalid request body or malformed JSON |
+| 400 | Invalid request body or id, or malformed JSON |
 | 401 | Not authenticated: wrong login credentials, or a missing, invalid or expired token |
+| 403 | Authenticated, but the role does not allow the action |
+| 404 | Unknown route or idea not found |
 | 409 | Conflict, e.g. email already registered |
-| 404 | Unknown route |
 | 500 | Unexpected server error (details are logged on the server only) |
 
 ## Database
