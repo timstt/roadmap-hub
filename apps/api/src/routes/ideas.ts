@@ -1,0 +1,26 @@
+import { Router } from "express";
+import { AppError } from "../errors/app-error.js";
+import { requireAuth } from "../middleware/require-auth.js";
+import { requireRole } from "../middleware/require-role.js";
+import { validate } from "../middleware/validate.js";
+import { updateIdeaStatusSchema } from "../schemas/ideas.js";
+import { updateIdeaStatus } from "../services/idea-service.js";
+
+export const ideasRouter = Router();
+
+ideasRouter.patch(
+  "/ideas/:id/status",
+  requireAuth,
+  requireRole("admin"),
+  validate(updateIdeaStatusSchema),
+  async (req, res) => {
+    const id = Number(req.params.id);
+
+    if (!Number.isInteger(id) || id < 1 || id > 2147483647) {
+      throw new AppError(400, "Invalid idea id");
+    }
+
+    const idea = await updateIdeaStatus(id, req.body.status);
+    res.json(idea);
+  },
+);
