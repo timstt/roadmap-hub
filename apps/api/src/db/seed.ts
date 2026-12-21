@@ -1,21 +1,19 @@
 import bcrypt from "bcryptjs";
 import { pool } from "./pool.js";
 
-
-    const DEMO_PASSWORD = "demo1234"; // тільки для локальної розробки
-
- const DEMO_USERS = [
-  { email: "admin@demo.test", role: "admin" },
-  { email: "alice@demo.test", role: "user" },
-  { email: "bob@demo.test", role: "user" },
-];
-
 if (process.env.NODE_ENV === "production") {
   console.error("Seed не можна запускати в production.");
   process.exit(1);
 }
 
+const DEMO_PASSWORD = "demo1234"; // тільки для локальної розробки
 const BCRYPT_ROUNDS = 12;
+
+const DEMO_USERS = [
+  { email: "admin@demo.test", role: "admin" },
+  { email: "alice@demo.test", role: "user" },
+  { email: "bob@demo.test", role: "user" },
+];
 
 async function seed() {
   const client = await pool.connect();
@@ -62,7 +60,7 @@ async function seed() {
     if (!productRow) throw new Error("Product not found after insert");
     const productId = productRow.id;
 
-        // 3. Ідеї, голоси, коментарі (пропускаємо, якщо вже є ідеї)
+    // 3. Ідеї, голоси, коментарі (пропускаємо, якщо вже є ідеї)
     const countResult = await client.query<{ n: number }>(
       "SELECT count(*)::int AS n FROM ideas WHERE product_id = $1",
       [productId]
