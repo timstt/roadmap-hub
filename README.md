@@ -42,7 +42,7 @@ roadmap-hub/
         routes/           # route handlers
         middleware/       # error handler, request validation, requireAuth, requireRole
         errors/           # AppError class
-        db/               # connection pool, migration runner
+        db/               # connection pool, migration runner, seed script
         schemas/          # zod request schemas
         services/         # business logic
       db/migrations/      # numbered SQL migrations
@@ -76,7 +76,7 @@ curl http://localhost:3000/health
 # {"status":"ok"}
 ```
 
-Available scripts: `npm run dev` (server with watch mode), `npm run migrate` (apply migrations).
+Available scripts: `npm run dev` (server with watch mode), `npm run migrate` (apply migrations), `npm run seed` (fill the database with demo data, see [Seed data](#seed-data)).
 
 ### Environment variables
 
@@ -233,7 +233,7 @@ Invoke-RestMethod -Uri http://localhost:3000/auth/me -Headers @{ Authorization =
 
 Every user has a role: `user` (the default, given on registration) or `admin`. Routes reserved for admins use `requireRole("admin")` (`src/middleware/require-role.ts`) after `requireAuth`, and respond with `403` to everyone else. The order matters: `requireRole` reads `req.user`, which `requireAuth` sets.
 
-There is no endpoint for creating admins yet. For local development, change the role directly in the database (use your `DB_USER` and `DB_NAME`):
+There is no endpoint for creating admins yet. For local development, log in as the demo admin from [Seed data](#seed-data), or change the role directly in the database (use your `DB_USER` and `DB_NAME`):
 
 ```bash
 docker exec roadmap-hub-db psql -U roadmap -d roadmap_hub -c "UPDATE users SET role = 'admin' WHERE email = 'user@example.com';"
@@ -263,6 +263,36 @@ All errors are returned as JSON in one format:
 PostgreSQL schema is created by numbered SQL files in `apps/api/db/migrations`. The migration runner records applied files in the `schema_migrations` table, so running it again skips what is already applied.
 
 Current tables: `users`, `products`, `ideas`, `votes`, `comments`.
+
+## Seed data
+
+`npm run seed` fills the database with demo data for development and for showing the app at a Sprint Review, so you do not have to create everything by hand.
+
+> ⚠️ **For local development only.** The demo accounts share a public password. The script refuses to run when `NODE_ENV=production`.
+
+Run it from `apps/api` after the database is up and migrations are applied:
+
+```bash
+npm run migrate
+npm run seed
+```
+
+What it creates:
+
+- 3 users: 1 admin and 2 regular users
+- 1 product (`demo`) owned by the admin
+- 9 ideas in all four statuses (`new`, `planned`, `in_progress`, `shipped`), some with RICE values (reach, impact, confidence, effort)
+- 8 votes and 5 comments
+
+Demo accounts (password for all of them: `demo1234`):
+
+| Email | Role |
+| --- | --- |
+| `admin@demo.test` | `admin` |
+| `alice@demo.test` | `user` |
+| `bob@demo.test` | `user` |
+
+The seed is safe to run again. Users, the product and votes are inserted with `ON CONFLICT DO NOTHING`. Ideas and comments have no unique key, so they are skipped when the `demo` product already has ideas. Everything runs in one transaction: if something fails, nothing is saved. To start from scratch, clear the database (`docker compose down -v`), then run `npm run migrate` and `npm run seed` again.
 
 ## Troubleshooting
 
