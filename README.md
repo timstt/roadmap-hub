@@ -47,9 +47,11 @@ roadmap-hub/
         services/         # business logic
       db/migrations/      # numbered SQL migrations
       docker-compose.yml  # PostgreSQL for local development
+  docs/
+    images/               # screenshots used in this README
 ```
 
-Planned: `apps/web` (React + Vite), `docs/` and `.github/workflows/ci.yml`.
+Planned: `apps/web` (React + Vite) and `.github/workflows/ci.yml`.
 
 ## Running the project
 
@@ -304,7 +306,26 @@ The seed is safe to run again. Users, the product and votes are inserted with `O
 
 ## Development process
 
-The project is also run like a small product team: work is planned in two-week sprints in Jira, the backlog is prioritized with MoSCoW, scope changes go through change requests, and requirements and planning documents are kept in Confluence. The Jira board and Confluence space are private.
+The project is also run like a small product team: work is planned in two-week sprints in Jira, the backlog is prioritized with MoSCoW, scope changes go through change requests, and requirements and planning documents are kept in Confluence. The Jira board and Confluence space are private, so here are a few screenshots (the working documents are in Ukrainian).
+
+**Sprint board in Jira** — two-week sprint with statuses from To Do to Done:
+
+![Jira board of Sprint 1](docs/images/jira-board.png)
+
+**Sprint backlog** — sprint goal, epics, statuses and story points:
+
+![Sprint 1 backlog in Jira](docs/images/jira-sprint-backlog.png)
+
+**Roadmap and project documents in Confluence** — charter, PRD, SRS, risk register, RACI, change log and others:
+
+![Roadmap page and document tree in Confluence](docs/images/confluence-roadmap.png)
+
+<details>
+<summary>Example of a change request (CR-003)</summary>
+
+![Change request CR-003 in Confluence](docs/images/confluence-change-request.png)
+
+</details>
 
 ## License
 
