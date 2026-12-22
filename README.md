@@ -4,7 +4,7 @@ A web app where users of a product propose ideas and vote on them, while the tea
 
 Roadmap Hub is also a learning project: it is built stage by stage to practice the full path of a backend developer, from the first Express route to a production deployment.
 
-> 🚧 **Status: early development.** The Express + TypeScript server runs, connects to PostgreSQL and applies SQL migrations (5 tables). Registration and login with JWT access tokens work, and admins can change idea statuses; creating and listing ideas and voting are not built yet.
+> 🚧 **Status: early development.** The Express + TypeScript server runs, connects to PostgreSQL and applies SQL migrations (5 tables). Registration and login with JWT access tokens work, and admins can create products and change idea statuses; creating and listing ideas and voting are not built yet.
 
 ## Planned features
 
@@ -110,6 +110,7 @@ node -p "require('crypto').randomBytes(48).toString('hex')"
 | POST | `/auth/login` | Logs in with email and password. Returns `200` with `{ "token" }`. |
 | GET | `/auth/me` | Protected. Returns the current user `{ "id", "email", "role" }`. Requires `Authorization: Bearer <token>`. |
 | PATCH | `/ideas/:id/status` | Admin only. Changes the status of an idea and returns the updated idea. |
+| POST | `/products` | Admin only. Creates a product owned by the current user. Returns `201` with `{ "id", "name", "slug", "owner_id" }`. |
 
 More endpoints will be added as the API grows.
 
@@ -220,6 +221,40 @@ Invoke-RestMethod -Method Patch -Uri http://localhost:3000/ideas/1/status -Heade
 | 403 | The user is not an admin |
 | 404 | No idea with this id |
 
+### POST /products
+
+Creates a product. Only admins can call it (see [Roles](#roles)).
+
+Request body:
+
+```json
+{ "name": "My Product", "slug": "my-product" }
+```
+
+Rules: `name` must be a non-empty string (it is trimmed); `slug` must be unique and may contain only lowercase Latin letters, digits and hyphens. The slug is not corrected automatically: `My-Product` is rejected.
+
+Success (`201 Created`), the created product:
+
+```json
+{ "id": 2, "name": "My Product", "slug": "my-product", "owner_id": 1 }
+```
+
+`owner_id` is the id of the user from the token. It cannot be set in the request body.
+
+Example (PowerShell), where `$token` belongs to an admin:
+
+```powershell
+Invoke-RestMethod -Method Post -Uri http://localhost:3000/products -Headers @{ Authorization = "Bearer $token" } -ContentType "application/json" -Body '{"name":"My Product","slug":"my-product"}'
+```
+
+| Status | When |
+| --- | --- |
+| 201 | Product created |
+| 400 | `name` is missing or empty, or `slug` is missing or has an invalid format |
+| 401 | Missing, invalid or expired token |
+| 403 | The user is not an admin |
+| 409 | A product with this slug already exists |
+
 ### Authentication
 
 Routes that need a logged-in user use the `requireAuth` middleware (`src/middleware/require-auth.ts`). It reads the `Authorization: Bearer <token>` header, verifies the token signature and expiry, and puts `{ id, role }` into `req.user`. Without a valid token it responds with `401`.
@@ -257,7 +292,7 @@ All errors are returned as JSON in one format:
 | 401 | Not authenticated: wrong login credentials, or a missing, invalid or expired token |
 | 403 | Authenticated, but the role does not allow the action |
 | 404 | Unknown route or idea not found |
-| 409 | Conflict, e.g. email already registered |
+| 409 | Conflict, e.g. email already registered or product slug already exists |
 | 500 | Unexpected server error (details are logged on the server only) |
 
 ## Database
