@@ -231,7 +231,7 @@ Request body:
 { "name": "My Product", "slug": "my-product" }
 ```
 
-Rules: `name` must be a non-empty string (it is trimmed); `slug` must be unique and may contain only lowercase Latin letters, digits and hyphens. The slug is not corrected automatically: `My-Product` is rejected.
+Rules: `name` must be a non-empty string (it is trimmed); `slug` must be unique and may contain only lowercase Latin letters and digits, separated by single hyphens (`-demo`, `demo-` and `my--product` are rejected). The slug is not corrected automatically: `My-Product` is rejected.
 
 Success (`201 Created`), the created product:
 

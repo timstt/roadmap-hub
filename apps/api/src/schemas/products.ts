@@ -5,8 +5,8 @@ export const createProductSchema = z.object({
   slug: z
     .string()
     .regex(
-      /^[a-z0-9-]+$/,
-      "Slug may contain only lowercase letters, digits and hyphens",
+      /^[a-z0-9]+(-[a-z0-9]+)*$/,
+      "Slug may contain lowercase letters and digits, separated by single hyphens",
     ),
 });
 
