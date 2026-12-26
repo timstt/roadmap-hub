@@ -343,15 +343,15 @@ The seed is safe to run again. Users, the product and votes are inserted with `O
 
 The project is also run like a small product team: work is planned in two-week sprints in Jira, the backlog is prioritized with MoSCoW, scope changes go through change requests, and requirements and planning documents are kept in Confluence. The Jira board and Confluence space are private, so here are a few screenshots (the working documents are in Ukrainian).
 
-**Sprint board in Jira** — two-week sprint with statuses from To Do to Done:
+**Sprint board in Jira** — the end of Sprint 1, all 9 tasks are done:
 
 ![Jira board of Sprint 1](docs/images/jira-board.png)
 
-**Sprint backlog** — sprint goal, epics, statuses and story points:
+**Sprint backlog** — sprint goal, epics, statuses and story points (27 of 27 completed):
 
 ![Sprint 1 backlog in Jira](docs/images/jira-sprint-backlog.png)
 
-**Roadmap and project documents in Confluence** — charter, PRD, SRS, risk register, RACI, change log and others:
+**Roadmap and project documents in Confluence** — PRD, SRS, risk register, change log, and a folder for each sprint with its planning, daily updates, status reports, review and retrospective:
 
 ![Roadmap page and document tree in Confluence](docs/images/confluence-roadmap.png)
 
