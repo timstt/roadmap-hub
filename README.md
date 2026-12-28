@@ -4,7 +4,7 @@ A web app where users of a product propose ideas and vote on them, while the tea
 
 Roadmap Hub is also a learning project: it is built stage by stage to practice the full path of a backend developer, from the first Express route to a production deployment.
 
-> 🚧 **Status: early development.** The Express + TypeScript server runs, connects to PostgreSQL and applies SQL migrations (5 tables). Registration and login with JWT access tokens work, and admins can create products and change idea statuses; creating and listing ideas and voting are not built yet.
+> 🚧 **Status: early development.** The Express + TypeScript server runs, connects to PostgreSQL and applies SQL migrations (5 tables). Registration and login with JWT access tokens work, and admins can create products and change idea statuses, and any logged-in user can create ideas; listing ideas and voting are not built yet.
 
 ## Planned features
 
@@ -111,6 +111,7 @@ node -p "require('crypto').randomBytes(48).toString('hex')"
 | GET | `/auth/me` | Protected. Returns the current user `{ "id", "email", "role" }`. Requires `Authorization: Bearer <token>`. |
 | PATCH | `/ideas/:id/status` | Admin only. Changes the status of an idea and returns the updated idea. |
 | POST | `/products` | Admin only. Creates a product owned by the current user. Returns `201` with `{ "id", "name", "slug", "owner_id" }`. |
+| POST | `/products/:slug/ideas` | Protected. Creates an idea for a product on behalf of the current user. Returns `201` with the created idea. |
 
 More endpoints will be added as the API grows.
 
@@ -255,6 +256,46 @@ Invoke-RestMethod -Method Post -Uri http://localhost:3000/products -Headers @{ A
 | 403 | The user is not an admin |
 | 409 | A product with this slug already exists |
 
+### POST /products/:slug/ideas
+
+Creates an idea for a product. Any logged-in user can call it, the admin role is not required. `:slug` is the slug of an existing product.
+
+Request body:
+
+```json
+{ "title": "Dark theme", "description": "Easier on the eyes at night" }
+```
+
+Rules: `title` must be a non-empty string; `description` is an optional string and is returned as `null` if it is not sent. Both are trimmed.
+
+Success (`201 Created`), the created idea:
+
+```json
+{
+  "id": 10,
+  "product_id": 1,
+  "author_id": 2,
+  "title": "Dark theme",
+  "description": "Easier on the eyes at night",
+  "status": "new"
+}
+```
+
+`author_id` is the id of the user from the token, and a new idea always gets the status `new`. Neither can be set in the request body: extra fields are ignored.
+
+Example (PowerShell), where `$token` belongs to any user:
+
+```powershell
+Invoke-RestMethod -Method Post -Uri http://localhost:3000/products/demo/ideas -Headers @{ Authorization = "Bearer $token" } -ContentType "application/json" -Body '{"title":"Dark theme","description":"Easier on the eyes at night"}'
+```
+
+| Status | When |
+| --- | --- |
+| 201 | Idea created |
+| 400 | `title` is missing or empty, or `description` is not a string |
+| 401 | Missing, invalid or expired token |
+| 404 | No product with this slug |
+
 ### Authentication
 
 Routes that need a logged-in user use the `requireAuth` middleware (`src/middleware/require-auth.ts`). It reads the `Authorization: Bearer <token>` header, verifies the token signature and expiry, and puts `{ id, role }` into `req.user`. Without a valid token it responds with `401`.
@@ -291,7 +332,7 @@ All errors are returned as JSON in one format:
 | 400 | Invalid request body or id, or malformed JSON |
 | 401 | Not authenticated: wrong login credentials, or a missing, invalid or expired token |
 | 403 | Authenticated, but the role does not allow the action |
-| 404 | Unknown route or idea not found |
+| 404 | Unknown route, or idea or product not found |
 | 409 | Conflict, e.g. email already registered or product slug already exists |
 | 500 | Unexpected server error (details are logged on the server only) |
 
