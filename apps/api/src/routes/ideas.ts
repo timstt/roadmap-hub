@@ -3,8 +3,8 @@ import { AppError } from "../errors/app-error.js";
 import { requireAuth } from "../middleware/require-auth.js";
 import { requireRole } from "../middleware/require-role.js";
 import { validate } from "../middleware/validate.js";
-import { updateIdeaStatusSchema } from "../schemas/ideas.js";
-import { updateIdeaStatus } from "../services/idea-service.js";
+import { createIdeaSchema, updateIdeaStatusSchema } from "../schemas/ideas.js";
+import { createIdea, updateIdeaStatus } from "../services/idea-service.js";
 
 export const ideasRouter = Router();
 
@@ -22,5 +22,15 @@ ideasRouter.patch(
 
     const idea = await updateIdeaStatus(id, req.body.status);
     res.json(idea);
+  },
+);
+
+ideasRouter.post(
+  "/products/:slug/ideas",
+  requireAuth,
+  validate(createIdeaSchema),
+  async (req, res) => {
+    const idea = await createIdea(req.params.slug, req.user!.id, req.body);
+    res.status(201).json(idea);
   },
 );
