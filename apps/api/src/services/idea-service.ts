@@ -23,3 +23,29 @@ export async function updateIdeaStatus(
   return idea;
 }
 
+export async function createIdea(
+  slug: string,
+  authorId: number,
+  { title, description }: CreateIdeaInput,
+) {
+  const productResult = await pool.query(
+    `SELECT id
+     FROM products
+     WHERE slug = $1`,
+    [slug],
+  );
+  const product = productResult.rows[0];
+
+  if (!product) {
+    throw new AppError(404, "Product not found");
+  }
+
+  const ideaResult = await pool.query(
+    `INSERT INTO ideas (product_id, author_id, title, description)
+     VALUES ($1, $2, $3, $4)
+     RETURNING id, product_id, author_id, title, description, status`,
+    [product.id, authorId, title, description],
+  );
+
+  return ideaResult.rows[0];
+}
