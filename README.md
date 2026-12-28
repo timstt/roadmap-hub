@@ -111,6 +111,7 @@ node -p "require('crypto').randomBytes(48).toString('hex')"
 | GET | `/auth/me` | Protected. Returns the current user `{ "id", "email", "role" }`. Requires `Authorization: Bearer <token>`. |
 | PATCH | `/ideas/:id/status` | Admin only. Changes the status of an idea and returns the updated idea. |
 | POST | `/products` | Admin only. Creates a product owned by the current user. Returns `201` with `{ "id", "name", "slug", "owner_id" }`. |
+| POST | `/products/:slug/ideas` | Protected. Creates an idea for a product on behalf of the current user. Returns `201` with the created idea. |
 
 More endpoints will be added as the API grows.
 
