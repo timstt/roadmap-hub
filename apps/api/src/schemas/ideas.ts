@@ -5,6 +5,7 @@ export const updateIdeaStatusSchema = z.object({
 });
 
 export type UpdateIdeaStatusInput = z.infer<typeof updateIdeaStatusSchema>;
+
 export const createIdeaSchema = z.object({
   title: z.string().trim().min(1, "Title is required"),
   description: z.string().trim().optional(),
