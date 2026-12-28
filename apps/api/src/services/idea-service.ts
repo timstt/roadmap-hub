@@ -1,6 +1,6 @@
 import { pool } from "../db/pool.js";
 import { AppError } from "../errors/app-error.js";
-import type { UpdateIdeaStatusInput } from "../schemas/ideas.js";
+import type { CreateIdeaInput, UpdateIdeaStatusInput } from "../schemas/ideas.js";
 
 export async function updateIdeaStatus(
   id: number,
@@ -22,3 +22,4 @@ export async function updateIdeaStatus(
 
   return idea;
 }
+
