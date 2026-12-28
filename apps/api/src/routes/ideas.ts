@@ -24,3 +24,13 @@ ideasRouter.patch(
     res.json(idea);
   },
 );
+
+ideasRouter.post(
+  "/products/:slug/ideas",
+  requireAuth,
+  validate(createIdeaSchema),
+  async (req, res) => {
+    const idea = await createIdea(req.params.slug, req.user!.id, req.body);
+    res.status(201).json(idea);
+  },
+);
