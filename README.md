@@ -4,7 +4,7 @@ A web app where users of a product propose ideas and vote on them, while the tea
 
 Roadmap Hub is also a learning project: it is built stage by stage to practice the full path of a backend developer, from the first Express route to a production deployment.
 
-> 🚧 **Status: early development.** The Express + TypeScript server runs, connects to PostgreSQL and applies SQL migrations (5 tables). Registration and login with JWT access tokens work, and admins can create products and change idea statuses; creating and listing ideas and voting are not built yet.
+> 🚧 **Status: early development.** The Express + TypeScript server runs, connects to PostgreSQL and applies SQL migrations (5 tables). Registration and login with JWT access tokens work, and admins can create products and change idea statuses, and any logged-in user can create ideas; listing ideas and voting are not built yet.
 
 ## Planned features
 
