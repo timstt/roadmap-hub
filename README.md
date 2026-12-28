@@ -256,6 +256,46 @@ Invoke-RestMethod -Method Post -Uri http://localhost:3000/products -Headers @{ A
 | 403 | The user is not an admin |
 | 409 | A product with this slug already exists |
 
+### POST /products/:slug/ideas
+
+Creates an idea for a product. Any logged-in user can call it, the admin role is not required. `:slug` is the slug of an existing product.
+
+Request body:
+
+```json
+{ "title": "Dark theme", "description": "Easier on the eyes at night" }
+```
+
+Rules: `title` must be a non-empty string; `description` is an optional string and is returned as `null` if it is not sent. Both are trimmed.
+
+Success (`201 Created`), the created idea:
+
+```json
+{
+  "id": 10,
+  "product_id": 1,
+  "author_id": 2,
+  "title": "Dark theme",
+  "description": "Easier on the eyes at night",
+  "status": "new"
+}
+```
+
+`author_id` is the id of the user from the token, and a new idea always gets the status `new`. Neither can be set in the request body: extra fields are ignored.
+
+Example (PowerShell), where `$token` belongs to any user:
+
+```powershell
+Invoke-RestMethod -Method Post -Uri http://localhost:3000/products/demo/ideas -Headers @{ Authorization = "Bearer $token" } -ContentType "application/json" -Body '{"title":"Dark theme","description":"Easier on the eyes at night"}'
+```
+
+| Status | When |
+| --- | --- |
+| 201 | Idea created |
+| 400 | `title` is missing or empty, or `description` is not a string |
+| 401 | Missing, invalid or expired token |
+| 404 | No product with this slug |
+
 ### Authentication
 
 Routes that need a logged-in user use the `requireAuth` middleware (`src/middleware/require-auth.ts`). It reads the `Authorization: Bearer <token>` header, verifies the token signature and expiry, and puts `{ id, role }` into `req.user`. Without a valid token it responds with `401`.
