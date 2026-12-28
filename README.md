@@ -332,7 +332,7 @@ All errors are returned as JSON in one format:
 | 400 | Invalid request body or id, or malformed JSON |
 | 401 | Not authenticated: wrong login credentials, or a missing, invalid or expired token |
 | 403 | Authenticated, but the role does not allow the action |
-| 404 | Unknown route or idea not found |
+| 404 | Unknown route, or idea or product not found |
 | 409 | Conflict, e.g. email already registered or product slug already exists |
 | 500 | Unexpected server error (details are logged on the server only) |
 
