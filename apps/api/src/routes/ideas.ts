@@ -44,3 +44,9 @@ ideasRouter.post(
     res.status(201).json(idea);
   },
 );
+
+ideasRouter.post("/ideas/:id/vote", requireAuth, async (req, res) => {
+  const ideaId = parseIdeaId(req.params.id);
+  const vote = await voteForIdea(req.user!.id, ideaId);
+  res.status(201).json(vote);
+});
