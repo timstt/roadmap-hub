@@ -49,3 +49,25 @@ export async function createIdea(
 
   return ideaResult.rows[0];
 }
+
+export async function voteForIdea(userId: number, ideaId: number) {
+  try {
+    const result = await pool.query(
+      `INSERT INTO votes (user_id, idea_id)
+       VALUES ($1, $2)
+       RETURNING user_id, idea_id, created_at`,
+      [userId, ideaId],
+    );
+    return result.rows[0];
+  } catch (error) {
+    const code = (error as { code?: string }).code;
+
+    if (code === "23505") {
+      throw new AppError(409, "You have already voted for this idea");
+    }
+    if (code === "23503") {
+      throw new AppError(404, "Idea not found");
+    }
+    throw error;
+  }
+}
