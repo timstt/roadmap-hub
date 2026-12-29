@@ -8,6 +8,16 @@ import { createIdea, updateIdeaStatus, voteForIdea } from "../services/idea-serv
 
 export const ideasRouter = Router();
 
+function parseIdeaId(value: string): number {
+  const id = Number(value);
+
+  if (!Number.isInteger(id) || id < 1 || id > 2147483647) {
+    throw new AppError(400, "Invalid idea id");
+  }
+
+  return id;
+}
+
 ideasRouter.patch(
   "/ideas/:id/status",
   requireAuth,
