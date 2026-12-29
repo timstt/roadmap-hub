@@ -112,6 +112,7 @@ node -p "require('crypto').randomBytes(48).toString('hex')"
 | PATCH | `/ideas/:id/status` | Admin only. Changes the status of an idea and returns the updated idea. |
 | POST | `/products` | Admin only. Creates a product owned by the current user. Returns `201` with `{ "id", "name", "slug", "owner_id" }`. |
 | POST | `/products/:slug/ideas` | Protected. Creates an idea for a product on behalf of the current user. Returns `201` with the created idea. |
+| POST | `/ideas/:id/vote` | Protected. Adds the current user's vote for an idea. Returns `201` with `{ "user_id", "idea_id", "created_at" }`. |
 
 More endpoints will be added as the API grows.
 
