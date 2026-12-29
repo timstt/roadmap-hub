@@ -24,7 +24,7 @@ ideasRouter.patch(
   requireRole("admin"),
   validate(updateIdeaStatusSchema),
   async (req, res) => {
-    const id = Number(req.params.id);
+    const id = parseIdeaId(req.params.id);
 
     if (!Number.isInteger(id) || id < 1 || id > 2147483647) {
       throw new AppError(400, "Invalid idea id");
