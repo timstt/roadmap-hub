@@ -4,7 +4,7 @@ import { requireAuth } from "../middleware/require-auth.js";
 import { requireRole } from "../middleware/require-role.js";
 import { validate } from "../middleware/validate.js";
 import { createIdeaSchema, updateIdeaStatusSchema } from "../schemas/ideas.js";
-import { createIdea, updateIdeaStatus } from "../services/idea-service.js";
+import { createIdea, updateIdeaStatus, voteForIdea } from "../services/idea-service.js";
 
 export const ideasRouter = Router();
 
