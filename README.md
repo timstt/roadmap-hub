@@ -297,6 +297,34 @@ Invoke-RestMethod -Method Post -Uri http://localhost:3000/products/demo/ideas -H
 | 401 | Missing, invalid or expired token |
 | 404 | No product with this slug |
 
+### POST /ideas/:id/vote
+
+Adds a vote for an idea. Any logged-in user can call it, the admin role is not required. `:id` is the idea id, a positive integer. The request has no body.
+
+Success (`201 Created`), the created vote:
+
+```json
+{ "user_id": 2, "idea_id": 10, "created_at": "2026-12-29T10:00:00.000Z" }
+```
+
+`user_id` is the id of the user from the token. It cannot be set in the request body.
+
+Each user can vote for an idea only once. The database enforces this with the primary key `(user_id, idea_id)` of the `votes` table, so two simultaneous requests cannot create two votes.
+
+Example (PowerShell), where `$token` belongs to any user:
+
+```powershell
+Invoke-RestMethod -Method Post -Uri http://localhost:3000/ideas/10/vote -Headers @{ Authorization = "Bearer $token" }
+```
+
+| Status | When |
+| --- | --- |
+| 201 | Vote added |
+| 400 | `:id` is not a valid id |
+| 401 | Missing, invalid or expired token |
+| 404 | No idea with this id |
+| 409 | The user has already voted for this idea |
+
 ### Authentication
 
 Routes that need a logged-in user use the `requireAuth` middleware (`src/middleware/require-auth.ts`). It reads the `Authorization: Bearer <token>` header, verifies the token signature and expiry, and puts `{ id, role }` into `req.user`. Without a valid token it responds with `401`.
@@ -334,7 +362,7 @@ All errors are returned as JSON in one format:
 | 401 | Not authenticated: wrong login credentials, or a missing, invalid or expired token |
 | 403 | Authenticated, but the role does not allow the action |
 | 404 | Unknown route, or idea or product not found |
-| 409 | Conflict, e.g. email already registered or product slug already exists |
+| 409 | Conflict, e.g. email already registered, product slug already exists or the user has already voted for the idea |
 | 500 | Unexpected server error (details are logged on the server only) |
 
 ## Database
