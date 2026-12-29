@@ -4,7 +4,7 @@ A web app where users of a product propose ideas and vote on them, while the tea
 
 Roadmap Hub is also a learning project: it is built stage by stage to practice the full path of a backend developer, from the first Express route to a production deployment.
 
-> 🚧 **Status: early development.** The Express + TypeScript server runs, connects to PostgreSQL and applies SQL migrations (5 tables). Registration and login with JWT access tokens work, and admins can create products and change idea statuses, and any logged-in user can create ideas; listing ideas and voting are not built yet.
+> 🚧 **Status: early development.** The Express + TypeScript server runs, connects to PostgreSQL and applies SQL migrations (5 tables). Registration and login with JWT access tokens work, admins can create products and change idea statuses, and any logged-in user can create ideas and vote for them; listing ideas and removing a vote are not built yet.
 
 ## Planned features
 
@@ -112,6 +112,7 @@ node -p "require('crypto').randomBytes(48).toString('hex')"
 | PATCH | `/ideas/:id/status` | Admin only. Changes the status of an idea and returns the updated idea. |
 | POST | `/products` | Admin only. Creates a product owned by the current user. Returns `201` with `{ "id", "name", "slug", "owner_id" }`. |
 | POST | `/products/:slug/ideas` | Protected. Creates an idea for a product on behalf of the current user. Returns `201` with the created idea. |
+| POST | `/ideas/:id/vote` | Protected. Adds the current user's vote for an idea. Returns `201` with `{ "user_id", "idea_id", "created_at" }`. |
 
 More endpoints will be added as the API grows.
 
@@ -296,6 +297,34 @@ Invoke-RestMethod -Method Post -Uri http://localhost:3000/products/demo/ideas -H
 | 401 | Missing, invalid or expired token |
 | 404 | No product with this slug |
 
+### POST /ideas/:id/vote
+
+Adds a vote for an idea. Any logged-in user can call it, the admin role is not required. `:id` is the idea id, a positive integer. The request has no body.
+
+Success (`201 Created`), the created vote:
+
+```json
+{ "user_id": 2, "idea_id": 10, "created_at": "2026-12-29T10:00:00.000Z" }
+```
+
+`user_id` is the id of the user from the token. It cannot be set in the request body.
+
+Each user can vote for an idea only once. The database enforces this with the primary key `(user_id, idea_id)` of the `votes` table, so two simultaneous requests cannot create two votes.
+
+Example (PowerShell), where `$token` belongs to any user:
+
+```powershell
+Invoke-RestMethod -Method Post -Uri http://localhost:3000/ideas/10/vote -Headers @{ Authorization = "Bearer $token" }
+```
+
+| Status | When |
+| --- | --- |
+| 201 | Vote added |
+| 400 | `:id` is not a valid id |
+| 401 | Missing, invalid or expired token |
+| 404 | No idea with this id |
+| 409 | The user has already voted for this idea |
+
 ### Authentication
 
 Routes that need a logged-in user use the `requireAuth` middleware (`src/middleware/require-auth.ts`). It reads the `Authorization: Bearer <token>` header, verifies the token signature and expiry, and puts `{ id, role }` into `req.user`. Without a valid token it responds with `401`.
@@ -333,7 +362,7 @@ All errors are returned as JSON in one format:
 | 401 | Not authenticated: wrong login credentials, or a missing, invalid or expired token |
 | 403 | Authenticated, but the role does not allow the action |
 | 404 | Unknown route, or idea or product not found |
-| 409 | Conflict, e.g. email already registered or product slug already exists |
+| 409 | Conflict, e.g. email already registered, product slug already exists or the user has already voted for the idea |
 | 500 | Unexpected server error (details are logged on the server only) |
 
 ## Database
