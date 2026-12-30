@@ -1,3 +1,8 @@
+import {
+  getPgErrorCode,
+  PG_FOREIGN_KEY_VIOLATION,
+  PG_UNIQUE_VIOLATION,
+} from "../db/pg-errors.js";
 import { pool } from "../db/pool.js";
 import { AppError } from "../errors/app-error.js";
 import type { CreateIdeaInput, UpdateIdeaStatusInput } from "../schemas/ideas.js";
@@ -60,12 +65,12 @@ export async function voteForIdea(userId: number, ideaId: number) {
     );
     return result.rows[0];
   } catch (error) {
-    const code = (error as { code?: string }).code;
+    const code = getPgErrorCode(error);
 
-    if (code === "23505") {
+    if (code === PG_UNIQUE_VIOLATION) {
       throw new AppError(409, "You have already voted for this idea");
     }
-    if (code === "23503") {
+    if (code === PG_FOREIGN_KEY_VIOLATION) {
       throw new AppError(404, "Idea not found");
     }
     throw error;
