@@ -27,6 +27,7 @@ export async function registerUser({ email, password }: RegisterInput) {
     throw error;
   }
 }
+
 export async function loginUser({ email, password }: LoginInput) {
   const result = await pool.query(
     `SELECT id, email, password_hash, role
