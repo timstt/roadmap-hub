@@ -1,3 +1,4 @@
+import { getPgErrorCode, PG_UNIQUE_VIOLATION } from "../db/pg-errors.js";
 import { pool } from "../db/pool.js";
 import { AppError } from "../errors/app-error.js";
 
@@ -15,7 +16,7 @@ export async function createProduct(
     );
     return result.rows[0];
   } catch (error) {
-    if ((error as { code?: string }).code === "23505") {
+    if (getPgErrorCode(error) === PG_UNIQUE_VIOLATION) {
       throw new AppError(409, "Slug already exists");
     }
     throw error;
