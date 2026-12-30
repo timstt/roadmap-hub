@@ -1,6 +1,7 @@
 import bcrypt from "bcryptjs";
 import jwt, { type SignOptions } from "jsonwebtoken";
 import { config } from "../config.js";
+import { getPgErrorCode, PG_UNIQUE_VIOLATION } from "../db/pg-errors.js";
 import { pool } from "../db/pool.js";
 import { AppError } from "../errors/app-error.js";
 import type { LoginInput, RegisterInput } from "../schemas/auth.js";
@@ -20,12 +21,13 @@ export async function registerUser({ email, password }: RegisterInput) {
     );
     return result.rows[0];
   } catch (error) {
-    if ((error as { code?: string }).code === "23505") {
+    if (getPgErrorCode(error) === PG_UNIQUE_VIOLATION) {
       throw new AppError(409, "Email already registered");
     }
     throw error;
   }
 }
+
 export async function loginUser({ email, password }: LoginInput) {
   const result = await pool.query(
     `SELECT id, email, password_hash, role
