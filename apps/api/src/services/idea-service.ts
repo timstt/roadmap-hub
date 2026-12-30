@@ -48,7 +48,8 @@ export async function createIdea(
   const ideaResult = await pool.query(
     `INSERT INTO ideas (product_id, author_id, title, description)
      VALUES ($1, $2, $3, $4)
-     RETURNING id, product_id, author_id, title, description, status`,
+     RETURNING id, product_id, author_id, title, description, status,
+               reach, impact, confidence, effort`,
     [product.id, authorId, title, description],
   );
 
