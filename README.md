@@ -278,7 +278,11 @@ Success (`201 Created`), the created idea:
   "author_id": 2,
   "title": "Dark theme",
   "description": "Easier on the eyes at night",
-  "status": "new"
+  "status": "new",
+  "reach": null,
+  "impact": null,
+  "confidence": null,
+  "effort": null
 }
 ```
 
